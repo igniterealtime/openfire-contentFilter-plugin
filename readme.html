@@ -66,13 +66,14 @@ This plugin is configured via the "Content Filter" sidebar item located under th
 </p>
 
 <p>
-The default comma separated patterns are "fox,dog". This will perform a case
-sensitive match on all words containing these strings. e.g. "fox", "firefox",
-"foxy", "dog", "hotdog", "dogdays" but not "Fox", "firefoX". These simple patterns
-can be enhanced with more complex regular expressions as required e.g.:
+The default comma separated patterns are "fox,dog". This will match all words
+containing these strings. e.g. "fox", "firefox", "foxy", "dog", "hotdog", "dogdays".
+By default, upper and lower case are treated the same, so "Fox" and "firefoX" also
+match. Enable the "Case sensitive" option to change this. These simple patterns can
+be enhanced with more complex regular expressions as required e.g.:
 <ul>
-  <li>for a complete word match, add boundary checks with \b e.g. \bfox\b will match against the word "fox" and nothing else.
-  <li>for case insensitive matchs add (?i) e.g. (?i)\bfox\b will match against "fox", "Fox", "foX" etc.
+  <li>for a complete word match, add boundary checks with \b e.g. \bfox\b will match against the word "fox", but not against "firefox".
+  <li>if the "Case sensitive" option is enabled, add (?i) to ignore case in a specific pattern e.g. (?i)\bfox\b will match against "fox", "Fox", "foX" etc.
   <li>it is also possible to group related patterns patterns e.g. fox|dog, this can be used to reduce the number of individual patterns to test for.
 </ul>
 </p>
