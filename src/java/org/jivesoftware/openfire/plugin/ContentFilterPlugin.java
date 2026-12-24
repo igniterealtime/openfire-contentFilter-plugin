@@ -600,7 +600,12 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
                 Log.debug("Content filter: sending violation notification");
                 Log.debug("Content filter: include original msg? {}", this.violationIncludeOriginalPacketEnabled);
 
-                sendViolationNotification(original);
+                try {
+                    sendViolationNotification(original);
+                } catch (Exception e) {
+                    // a failure to notify must not prevent the packet from being rejected
+                    Log.warn("Content filter: unable to send violation notification for packet from: {}", original.getFrom(), e);
+                }
             }
 
             // msg will either be rejected silently, rejected with
@@ -658,9 +663,23 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
         return packet instanceof Message || (filterPresence && packet instanceof Presence);
     }
 
+    /**
+     * Describes the sender of a packet, for use in a notification.
+     *
+     * @param packet the packet for which to describe the sender
+     * @return the username of the sender, its address if it has no username, or 'unknown sender' if it has no address
+     */
+    static String describeSender(Packet packet) {
+        final JID from = packet.getFrom();
+        if (from == null) {
+            return "unknown sender";
+        }
+        return from.getNode() != null ? from.getNode() : from.toString();
+    }
+
     private void sendViolationNotification(Packet originalPacket) {
         String subject = "Content filter notification! ("
-                + originalPacket.getFrom().getNode() + ")";
+                + describeSender(originalPacket) + ")";
 
         String body;
         if (originalPacket instanceof Message) {
