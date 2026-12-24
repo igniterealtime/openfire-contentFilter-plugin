@@ -5,7 +5,8 @@
                 org.jivesoftware.openfire.plugin.ContentFilterPlugin,
                  org.jivesoftware.util.*,
                  java.net.URLEncoder,
-                 java.nio.charset.StandardCharsets"
+                 java.nio.charset.StandardCharsets,
+                 org.slf4j.LoggerFactory"
 %>
 <%@ page import="java.util.regex.Pattern"%>
 
@@ -45,8 +46,23 @@
     //get handle to plugin
     ContentFilterPlugin plugin = (ContentFilterPlugin) XMPPServer.getInstance().getPluginManager().getPluginByName("Content Filter").orElseThrow();
 
-    //input validation
     Map<String, String> errors = new HashMap<String, String>();
+
+    //only accept changes that are submitted from this page. The token is kept in the session, instead of in the 'csrf'
+    //cookie: that is replaced by other pages, which would cause changes made here to be refused.
+    String csrfToken = (String) session.getAttribute("contentfilter.csrf");
+    if (csrfToken == null) {
+        csrfToken = StringUtils.randomString(32);
+        session.setAttribute("contentfilter.csrf", csrfToken);
+    }
+    if ((save || reset) && !csrfToken.equals(request.getParameter("csrf"))) {
+        LoggerFactory.getLogger(ContentFilterPlugin.class).debug("Content filter: refused to {} settings, as the request from {} has no valid CSRF token", save ? "save" : "reset", request.getRemoteAddr());
+        save = false;
+        reset = false;
+        errors.put("csrf", "csrf");
+    }
+
+    //input validation
     if (save) {
     
         if (patterns == null) {
@@ -116,6 +132,7 @@
     } else if (reset) {
       plugin.reset();
       response.sendRedirect("contentfilter-props-edit-form.jsp?success=true");
+      return;
     } else {
         patterns = plugin.getPatterns();
         mask = plugin.getMask();   
@@ -123,7 +140,7 @@
         rejectionMsg = plugin.getRejectionMessage();
     }
 
-    if (errors.size() == 0) {
+    if (errors.size() == 0 || errors.containsKey("csrf")) {
         patterns = plugin.getPatterns();
         mask = plugin.getMask();   
         contactName = plugin.getViolationContact();
@@ -148,6 +165,7 @@
     pageContext.setAttribute("rejectionMsg", rejectionMsg);
     pageContext.setAttribute("contactName", contactName);
     pageContext.setAttribute("domain", XMPPServer.getInstance().getServerInfo().getXMPPDomain());
+    pageContext.setAttribute("csrf", csrfToken);
 %>
 
 <html>
@@ -181,7 +199,7 @@
     <tbody>
         <tr>
             <td class="jive-icon"><img src="images/error-16x16.gif" width="16" height="16" border="0" alt=""></td>
-            <td class="jive-icon-label"><fmt:message key="contentfilter.settings.error.save"/></td>
+            <td class="jive-icon-label"><% if (errors.containsKey("csrf")) { %><fmt:message key="contentfilter.settings.error.csrf"/><% } else { %><fmt:message key="contentfilter.settings.error.save"/><% } %></td>
         </tr>
     </tbody>
     </table>
@@ -190,6 +208,7 @@
 <%  } %>
 
 <form action="contentfilter-props-edit-form.jsp" method="post">
+<input type="hidden" name="csrf" value="<c:out value="${csrf}"/>">
 
 <fieldset>
     <legend><fmt:message key="contentfilter.settings.filter.title"/></legend>
