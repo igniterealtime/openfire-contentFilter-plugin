@@ -31,6 +31,7 @@ import org.jivesoftware.openfire.session.Session;
 import org.jivesoftware.openfire.user.User;
 import org.jivesoftware.openfire.user.UserManager;
 import org.jivesoftware.util.EmailService;
+import org.jivesoftware.util.JiveGlobals;
 import org.jivesoftware.util.SystemProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -555,8 +556,10 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
         // default to false
         allowOnMatch = ALLOW_ON_MATCH_PROPERTY.getValue();
         
-        //v1.2.2 backwards compatibility
-        if (maskEnabled) {
+        // v1.2.2 backwards compatibility: that version had no setting to allow or reject content. Do not override an
+        // explicit choice.
+        if (maskEnabled && JiveGlobals.getProperty(ALLOW_ON_MATCH_PROPERTY.getKey()) == null) {
+            Log.debug("Content filter: allowing matched content, as a mask is enabled and '{}' is not set", ALLOW_ON_MATCH_PROPERTY.getKey());
             allowOnMatch = true;
         }
         
