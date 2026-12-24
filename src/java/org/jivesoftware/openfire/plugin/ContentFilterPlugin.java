@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2004-2008 Jive Software, 2025 Ignite Realtime Foundation. All rights reserved.
+ * Copyright (C) 2004-2008 Jive Software, 2025-2026 Ignite Realtime Foundation. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +17,7 @@
 package org.jivesoftware.openfire.plugin;
 
 import java.io.File;
+import java.util.function.Consumer;
 import java.util.regex.PatternSyntaxException;
 
 import org.jivesoftware.openfire.MessageRouter;
@@ -167,8 +168,8 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
     /**
      * The expected value is a boolean, if true, pattern matching is case-sensitive.
      */
-    public static final SystemProperty<Boolean> FILTER_STATUS_CASESENSITIVE_PROPERTY = SystemProperty.Builder.ofType(Boolean.class)
-        .setKey("plugin.contentFilter.filter.status.casesensitive.enabled")
+    public static final SystemProperty<Boolean> CASE_SENSITIVE_PROPERTY = SystemProperty.Builder.ofType(Boolean.class)
+        .setKey("plugin.contentFilter.casesensitive.enabled")
         .setDynamic(true)
         .setDefaultValue(false)
         .setPlugin(pluginName)
@@ -297,6 +298,11 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
      */
     private final JID violationNotificationFrom;
 
+    /**
+     * applies changes of the case sensitivity property to the filter
+     */
+    private final Consumer<Boolean> caseSensitivityListener = this::applyCaseSensitivity;
+
     public ContentFilterPlugin() {
         contentFilter = new ContentFilter();
         interceptorManager = InterceptorManager.getInstance();
@@ -319,6 +325,7 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
         setPatternsEnabled(false);
         setPatterns("fox,dog");        
         setFilterStatusEnabled(false);
+        setCaseSensitive(false);
         setMaskEnabled(false);
         setMask("***");
         setAllowOnMatch(false);
@@ -393,12 +400,20 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
     }
 
     public void setCaseSensitive(boolean caseSensitive) {
-        FILTER_STATUS_CASESENSITIVE_PROPERTY.setValue(caseSensitive);
+        CASE_SENSITIVE_PROPERTY.setValue(caseSensitive);
+        contentFilter.setCaseSensitive(caseSensitive);
+    }
+
+    /**
+     * Applies a changed case sensitivity setting to the running filter.
+     */
+    private void applyCaseSensitivity(boolean caseSensitive) {
+        Log.debug("Content filter: case-sensitive matching changed to: {}", caseSensitive);
         contentFilter.setCaseSensitive(caseSensitive);
     }
 
     public boolean isCaseSensitive() {
-        return FILTER_STATUS_CASESENSITIVE_PROPERTY.getValue();
+        return CASE_SENSITIVE_PROPERTY.getValue();
     }
 
     private void changeContentFilterPatterns() {
@@ -479,6 +494,7 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
     public void initializePlugin(PluginManager pManager, File pluginDirectory) {
         // configure this plugin
         initFilter();
+        CASE_SENSITIVE_PROPERTY.addListener(caseSensitivityListener);
 
         // register with interceptor manager
         interceptorManager.addInterceptor(this);
@@ -505,6 +521,9 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
 
         // default to english
         rejectionMessage = REJECTION_MSG_PROPERTY.getValue();
+
+        // default to false
+        contentFilter.setCaseSensitive(CASE_SENSITIVE_PROPERTY.getValue());
 
         // default to false
         patternsEnabled = PATTERNS_ENABLED_PROPERTY.getValue();
@@ -545,6 +564,8 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
      * @see org.jivesoftware.openfire.container.Plugin#destroyPlugin()
      */
     public void destroyPlugin() {
+        CASE_SENSITIVE_PROPERTY.removeListener(caseSensitivityListener);
+
         // unregister with interceptor manager
         interceptorManager.removeInterceptor(this);
     }
@@ -594,7 +615,7 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
                     
                 } else {
                     // msg must be rejected
-                    Log.debug("Content filter: rejecting packet: {}", packet);
+                    Log.debug("Content filter: rejecting packet");
 
                     PacketRejectedException rejected = new PacketRejectedException(
                             "Packet rejected with disallowed content!");

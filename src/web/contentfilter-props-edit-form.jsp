@@ -231,7 +231,7 @@ Use the form below to edit content filter settings.<br>
     </tr>
     <tr>
         <td>&nbsp;</td>
-        <td><input type="checkbox" name="casesensitive" value="casesensitive" <%= isCaseSensitive ? "checked" : "" %>/>Case sensitive.</td>
+        <td><input type="checkbox" name="casesensitive" value="true" <%= isCaseSensitive ? "checked" : "" %>/>Case sensitive.</td>
     </tr>
     <tr>
         <td>&nbsp;</td>
