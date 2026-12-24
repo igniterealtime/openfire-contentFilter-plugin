@@ -640,7 +640,22 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
         return patternsEnabled
                 && !processed
                 && read
-                && (packet instanceof Message || (filterStatusEnabled && packet instanceof Presence));
+                && isFilterable(packet, filterStatusEnabled);
+    }
+
+    /**
+     * Determines if a packet is of a kind that is to be filtered. Notifications sent by this plugin are not: they can
+     * contain the content that they report, which would cause a new notification to be sent for every notification.
+     *
+     * @param packet the packet to evaluate
+     * @param filterPresence true if presence is to be filtered
+     * @return true if the packet is to be filtered, otherwise false
+     */
+    static boolean isFilterable(Packet packet, boolean filterPresence) {
+        if (packet instanceof ViolationNotification) {
+            return false;
+        }
+        return packet instanceof Message || (filterPresence && packet instanceof Presence);
     }
 
     private void sendViolationNotification(Packet originalPacket) {
@@ -699,7 +714,7 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
     }
 
     private Message createServerMessage(String subject, String body) {
-        Message message = new Message();
+        Message message = new ViolationNotification();
         message.setTo(violationContact + "@"
                 + violationNotificationFrom.getDomain());
         message.setFrom(violationNotificationFrom);
@@ -721,5 +736,12 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
             // catch throwable in case email setup is invalid
             Log.error("Content Filter: Failed to send email, please review Openfire setup", e);
         }
+    }
+
+    /**
+     * A notification sent by this plugin. Having a distinct type allows these to be recognized reliably: unlike an
+     * address or an element in the message, the type cannot be mimicked by the sender of a message.
+     */
+    static class ViolationNotification extends Message {
     }
 }
