@@ -50,6 +50,7 @@ ContentFilter Plugin Changelog
     <li>[<a href='https://github.com/igniterealtime/openfire-contentFilter-plugin/issues/26'>#26</a>] - Add option to enable/disable case-sensitive matching. In this release, the default matching is switched from being case-sensitive to no longer being case-sensitive. Existing patterns can therefore match more content than before. To restore the previous behavior, enable the 'Case sensitive' option on the Content Filter settings page, or set the system property 'plugin.contentFilter.casesensitive.enabled' to 'true'.</li>
     <li>[<a href='https://github.com/igniterealtime/openfire-contentFilter-plugin/issues/34'>#34</a>] - Content is now masked correctly when the mask contains a '$' or '\' character. These characters are used literally.</li>
     <li>[<a href='https://github.com/igniterealtime/openfire-contentFilter-plugin/issues/35'>#35</a>] - A message without a sender is now rejected when notifications are enabled. A failure to send a notification no longer prevents a message from being rejected.</li>
+    <li>[<a href='https://github.com/igniterealtime/openfire-contentFilter-plugin/issues/3'>#3</a>] - The setting to reject content is no longer changed to 'allow' after a restart when a mask is enabled. If your configuration combines these settings, matching content will now be rejected, as configured.</li>
 </ul>
 
 <p><b>1.9.0</b> -- June 24, 2025</p>
