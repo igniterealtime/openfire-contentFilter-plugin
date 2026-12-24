@@ -143,13 +143,13 @@
 
 <html>
     <head>
-        <title>Content Filter</title>
+        <title><fmt:message key="contentfilter.settings.title"/></title>
         <meta name="pageID" content="contentfilter-props-edit-form"/>
     </head>
     <body>
 
 <p>
-Use the form below to edit content filter settings.<br>
+<fmt:message key="contentfilter.settings.info"/><br>
 </p>
 
 <%  if (success) { %>
@@ -159,7 +159,7 @@ Use the form below to edit content filter settings.<br>
     <tbody>
         <tr>
             <td class="jive-icon"><img src="images/success-16x16.gif" width="16" height="16" border="0" alt=""></td>
-            <td class="jive-icon-label">Settings updated successfully.</td>
+            <td class="jive-icon-label"><fmt:message key="contentfilter.settings.saved"/></td>
         </tr>
     </tbody>
     </table>
@@ -172,7 +172,7 @@ Use the form below to edit content filter settings.<br>
     <tbody>
         <tr>
             <td class="jive-icon"><img src="images/error-16x16.gif" width="16" height="16" border="0" alt=""></td>
-            <td class="jive-icon-label">Error saving the settings.</td>
+            <td class="jive-icon-label"><fmt:message key="contentfilter.settings.error.save"/></td>
         </tr>
     </tbody>
     </table>
@@ -183,11 +183,11 @@ Use the form below to edit content filter settings.<br>
 <form action="contentfilter-props-edit-form.jsp" method="post">
 
 <fieldset>
-    <legend>Filter</legend>
+    <legend><fmt:message key="contentfilter.settings.filter.title"/></legend>
     <div>
     
     <p>
-    To enable the content filter you need to set up some regular expressions.
+    <fmt:message key="contentfilter.settings.filter.info"/>
     </p>
     
     <table cellpadding="3" cellspacing="0" border="0" width="100%">
@@ -198,7 +198,7 @@ Use the form below to edit content filter settings.<br>
              <%= ((patternsEnabled) ? "" : "checked") %>>
         </td>
         <td width="99%">
-            <label for="not01"><b>Disabled</b></label> - Packets will not be filtered.
+            <label for="not01"><b><fmt:message key="contentfilter.settings.option.disabled"/></b></label> - <fmt:message key="contentfilter.settings.filter.disabled.info"/>
         </td>
     </tr>
     <tr>
@@ -207,12 +207,12 @@ Use the form below to edit content filter settings.<br>
              <%= ((patternsEnabled) ? "checked" : "") %>>
         </td>
         <td width="99%">
-            <label for="not02"><b>Enabled</b></label> - Packets will be filtered.
+            <label for="not02"><b><fmt:message key="contentfilter.settings.option.enabled"/></b></label> - <fmt:message key="contentfilter.settings.filter.enabled.info"/>
         </td>
     </tr>
         <tr>
             <td>&nbsp;</td>
-            <td align="left">Patterns:&nbsp;</td>
+            <td align="left"><fmt:message key="contentfilter.settings.patterns"/>&nbsp;</td>
     </tr>
     <tr>
         <td>&nbsp;</td>
@@ -220,22 +220,22 @@ Use the form below to edit content filter settings.<br>
             <textarea rows="10" cols="100" name="patterns"><%= (patterns != null ? patterns : "") %></textarea>
                 <% if (errors.containsKey("missingPatterns")) { %>
                 <span class="jive-error-text">
-                    <br>Please enter comma separated, regular expressions.
+                    <br><fmt:message key="contentfilter.settings.error.patterns.missing"/>
                 </span>
                 <% } else if (errors.containsKey("patternSyntaxException")) { %>
                 <span class="jive-error-text">
-                    <br>Invalid regular expression: <%= errors.get("patternSyntaxException") %>. Please try again.
+                    <br><fmt:message key="contentfilter.settings.error.patterns.invalid"><fmt:param><%= errors.get("patternSyntaxException") %></fmt:param></fmt:message>
                 </span>
                 <% } %>
         </td>
     </tr>
     <tr>
         <td>&nbsp;</td>
-        <td><input type="checkbox" name="casesensitive" value="true" <%= isCaseSensitive ? "checked" : "" %>/>Case sensitive.</td>
+        <td><input type="checkbox" name="casesensitive" value="true" <%= isCaseSensitive ? "checked" : "" %>/><fmt:message key="contentfilter.settings.casesensitive"/></td>
     </tr>
     <tr>
         <td>&nbsp;</td>
-        <td><input type="checkbox" name="filterstatus" value="filterstatus" <%= filterStatusEnabled ? "checked" : "" %>/>Filter users presence status.</td>
+        <td><input type="checkbox" name="filterstatus" value="filterstatus" <%= filterStatusEnabled ? "checked" : "" %>/><fmt:message key="contentfilter.settings.filterstatus"/></td>
     </tr>
     </tbody>
     </table>
@@ -245,11 +245,11 @@ Use the form below to edit content filter settings.<br>
 <br><br>
 
 <fieldset>
-    <legend>On Content Match</legend>
+    <legend><fmt:message key="contentfilter.settings.match.title"/></legend>
     <div>
     
     <p>
-    Configure this feature to reject or allow (and optionally mask) packet content when there is a match.
+    <fmt:message key="contentfilter.settings.match.info"/>
     </p>
     
     <table cellpadding="3" cellspacing="0" border="0" width="100%">
@@ -260,7 +260,7 @@ Use the form below to edit content filter settings.<br>
              <%= ((allowOnMatch) ? "" : "checked") %>>
             </td>
             <td width="99%">
-                <label for="not01"><b>Reject</b></label> - Packets will be rejected.
+                <label for="not03"><b><fmt:message key="contentfilter.settings.match.reject"/></b></label> - <fmt:message key="contentfilter.settings.match.reject.info"/>
             </td>
         </tr>
         <tr>
@@ -269,24 +269,24 @@ Use the form below to edit content filter settings.<br>
              <%= ((allowOnMatch) ? "checked" : "") %>>
             </td>
             <td width="99%">
-                <label for="not02"><b>Allow</b></label> - Packets will be allowed.
+                <label for="not04"><b><fmt:message key="contentfilter.settings.match.allow"/></b></label> - <fmt:message key="contentfilter.settings.match.allow.info"/>
             </td>
         </tr>
         <tr>
             <td>&nbsp;</td>
-            <td align="left">Mask:&nbsp;
+            <td align="left"><fmt:message key="contentfilter.settings.mask"/>&nbsp;
             <input type="text" size="100" maxlength="100" name="mask" 
                 value="<%= (mask != null ? mask : "") %>">
                 <% if (errors.containsKey("missingMask")) { %>
                 <span class="jive-error-text">
-                    <br>Please enter a mask.
+                    <br><fmt:message key="contentfilter.settings.error.mask.missing"/>
                 </span>
                 <% } %>
             </td>
         </tr>
         <tr>
         <td>&nbsp;</td>
-        <td><input type="checkbox" name="maskenabled" value="maskenabled" <%= maskEnabled ? "checked" : "" %>/>Enable mask.</td>
+        <td><input type="checkbox" name="maskenabled" value="maskenabled" <%= maskEnabled ? "checked" : "" %>/><fmt:message key="contentfilter.settings.mask.enable"/></td>
     </tr>
     </tbody>
     </table>
@@ -296,12 +296,11 @@ Use the form below to edit content filter settings.<br>
 <br><br>
 
 <fieldset>
-    <legend>Rejection Notification</legend>
+    <legend><fmt:message key="contentfilter.settings.rejection.title"/></legend>
     <div>
     
     <p>
-    Enable this feature to have the sender notified whenever a packet is rejected.
-    NB: This feature is only operational if "On Content Match" is set to reject packets.
+    <fmt:message key="contentfilter.settings.rejection.info"/>
     </p>
     
     <table cellpadding="3" cellspacing="0" border="0" width="100%">
@@ -312,7 +311,7 @@ Use the form below to edit content filter settings.<br>
              <%= ((rejectionNotificationEnabled) ? "" : "checked") %>>
             </td>
             <td width="99%">
-                <label for="not01"><b>Disabled</b></label> - Notifications will not be sent out.
+                <label for="not05"><b><fmt:message key="contentfilter.settings.option.disabled"/></b></label> - <fmt:message key="contentfilter.settings.notification.disabled.info"/>
             </td>
         </tr>
         <tr>
@@ -321,17 +320,17 @@ Use the form below to edit content filter settings.<br>
              <%= ((rejectionNotificationEnabled) ? "checked" : "") %>>
             </td>
             <td width="99%">
-                <label for="not02"><b>Enabled</b></label> - Notifications will be sent out.
+                <label for="not06"><b><fmt:message key="contentfilter.settings.option.enabled"/></b></label> - <fmt:message key="contentfilter.settings.notification.enabled.info"/>
             </td>
         </tr>
          <tr>
             <td>&nbsp;</td>
-            <td align="left">Rejection message:&nbsp;
+            <td align="left"><fmt:message key="contentfilter.settings.rejection.message"/>&nbsp;
             <input type="text" size="100" maxlength="100" name="rejectionMsg" 
                 value="<%= (rejectionMsg != null ? rejectionMsg : "") %>">
                 <% if (errors.containsKey("missingRejectionMsg")) { %>
                 <span class="jive-error-text">
-                    <br>Please enter a rejection message.
+                    <br><fmt:message key="contentfilter.settings.error.rejection.message.missing"/>
                 </span>
                 <% } %>
             </td>
@@ -344,11 +343,11 @@ Use the form below to edit content filter settings.<br>
 <br><br>
 
 <fieldset>
-    <legend>Content Match Notification</legend>
+    <legend><fmt:message key="contentfilter.settings.notification.title"/></legend>
     <div>
     
     <p>
-    Enable this feature to have the contact person notified whenever there is a content match.
+    <fmt:message key="contentfilter.settings.notification.info"/>
     </p>
     
     <table cellpadding="3" cellspacing="0" border="0" width="100%">
@@ -359,7 +358,7 @@ Use the form below to edit content filter settings.<br>
              <%= ((notificationEnabled) ? "" : "checked") %>>
             </td>
             <td width="99%">
-                <label for="not01"><b>Disabled</b></label> - Notifications will not be sent out.
+                <label for="not07"><b><fmt:message key="contentfilter.settings.option.disabled"/></b></label> - <fmt:message key="contentfilter.settings.notification.disabled.info"/>
             </td>
         </tr>
         <tr>
@@ -368,20 +367,20 @@ Use the form below to edit content filter settings.<br>
              <%= ((notificationEnabled) ? "checked" : "") %>>
             </td>
             <td width="99%">
-                <label for="not02"><b>Enabled</b></label> - Notifications will be sent out.
+                <label for="not08"><b><fmt:message key="contentfilter.settings.option.enabled"/></b></label> - <fmt:message key="contentfilter.settings.notification.enabled.info"/>
             </td>
         </tr>        
         <tr>
                 <td>&nbsp;</td>
-            <td align="left">Username:&nbsp
+            <td align="left"><fmt:message key="contentfilter.settings.notification.username"/>&nbsp;
                 <input type="text" size="20" maxlength="100" name="contactname" value="<%= (contactName != null ? contactName : "") %>">@<%= XMPPServer.getInstance().getServerInfo().getXMPPDomain() %>
                 <% if (errors.containsKey("missingContactName")) { %>
                     <span class="jive-error-text">
-                    <br>Please enter a username.
+                    <br><fmt:message key="contentfilter.settings.error.username.missing"/>
                     </span>
                 <% } else if (errors.containsKey("userNotFound")) { %>
                     <span class="jive-error-text">
-                    <br>Could not find user. Please try again.
+                    <br><fmt:message key="contentfilter.settings.error.username.unknown"/>
                     </span>
                 <% } %>
             </td>
@@ -389,20 +388,20 @@ Use the form below to edit content filter settings.<br>
         <tr>
             <td>&nbsp;</td>
             <td>
-                <input type="checkbox" name="notificationcb" value="notificationbyim" <%= notificationByIMEnabled ? "checked" : "" %>/>Notify by IM.
-                <input type="checkbox" name="notificationcb" value="notificationbyemail" <%= notificationByEmailEnabled ? "checked" : "" %>/>Notify by Email.
-                <input type="checkbox" name="notificationcb" value="notificationincludeoriginal" <%= includeOriginalEnabled ? "checked" : "" %>/>Include original packet.
+                <input type="checkbox" name="notificationcb" value="notificationbyim" <%= notificationByIMEnabled ? "checked" : "" %>/><fmt:message key="contentfilter.settings.notification.im"/>
+                <input type="checkbox" name="notificationcb" value="notificationbyemail" <%= notificationByEmailEnabled ? "checked" : "" %>/><fmt:message key="contentfilter.settings.notification.email"/>
+                <input type="checkbox" name="notificationcb" value="notificationincludeoriginal" <%= includeOriginalEnabled ? "checked" : "" %>/><fmt:message key="contentfilter.settings.notification.include.original"/>
                 <% if (errors.containsKey("mailServerNotConfigured")) { %>
                     <span class="jive-error-text">
-                    <br>Error, sending an email will fail because the mail server is not setup. Please go to the <a href="/system-email.jsp">mail settings page</a> and set the mail host.
+                    <br><fmt:message key="contentfilter.settings.error.mailserver"><fmt:param value="<a href=\"/system-email.jsp\">"/><fmt:param value="</a>"/></fmt:message>
                     </span>
                 <% } else if (errors.containsKey("userEmailNotConfigured")) { %>
                     <span class="jive-error-text">
-                    <br>Please configure <a href="/user-properties.jsp?username=<%= contactName %>"><%= contactName %>'s</a> email address.
+                    <br><fmt:message key="contentfilter.settings.error.user.email"><fmt:param><a href="/user-properties.jsp?username=<%= contactName %>"><%= contactName %></a></fmt:param></fmt:message>
                     </span>
                 <% } else if (errors.containsKey("notificationFormatNotConfigured")) { %>
                     <span class="jive-error-text">
-                    <br>Users must be notified by IM and/or Email.
+                    <br><fmt:message key="contentfilter.settings.error.notification.format"/>
                     </span>
                 <% } %>
             </td>
@@ -414,12 +413,14 @@ Use the form below to edit content filter settings.<br>
 
 <br><br>
 
-<input type="submit" name="save" value="Save settings">
-<input type="submit" name="reset" value="Restore factory settings*">
+<fmt:message key="contentfilter.settings.save" var="saveLabel"/>
+<input type="submit" name="save" value="<c:out value="${saveLabel}"/>">
+<fmt:message key="contentfilter.settings.reset" var="resetLabel"/>
+<input type="submit" name="reset" value="<c:out value="${resetLabel}"/>">
 </form>
 
 <br><br>
 
-<em>*Restores the plugin to its factory state, you will lose all changes ever made to this plugin!</em>
+<em><fmt:message key="contentfilter.settings.reset.info"/></em>
 </body>
 </html>
