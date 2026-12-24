@@ -3,7 +3,9 @@
                  org.jivesoftware.openfire.XMPPServer,
                  org.jivesoftware.openfire.user.*,
                 org.jivesoftware.openfire.plugin.ContentFilterPlugin,
-                 org.jivesoftware.util.*"
+                 org.jivesoftware.util.*,
+                 java.net.URLEncoder,
+                 java.nio.charset.StandardCharsets"
 %>
 <%@ page import="java.util.regex.Pattern"%>
 
@@ -139,6 +141,13 @@
     notificationEnabled = plugin.isViolationNotificationEnabled();
     rejectionNotificationEnabled = plugin.isRejectionNotificationEnabled();
 
+    // text to be shown on the page, which must be escaped (using c:out) as it can contain characters used in HTML
+    pageContext.setAttribute("patterns", patterns);
+    pageContext.setAttribute("patternError", errors.get("patternSyntaxException"));
+    pageContext.setAttribute("mask", mask);
+    pageContext.setAttribute("rejectionMsg", rejectionMsg);
+    pageContext.setAttribute("contactName", contactName);
+    pageContext.setAttribute("domain", XMPPServer.getInstance().getServerInfo().getXMPPDomain());
 %>
 
 <html>
@@ -217,14 +226,14 @@
     <tr>
         <td>&nbsp;</td>
         <td>
-            <textarea rows="10" cols="100" name="patterns"><%= (patterns != null ? patterns : "") %></textarea>
+            <textarea rows="10" cols="100" name="patterns"><c:out value="${patterns}"/></textarea>
                 <% if (errors.containsKey("missingPatterns")) { %>
                 <span class="jive-error-text">
                     <br><fmt:message key="contentfilter.settings.error.patterns.missing"/>
                 </span>
                 <% } else if (errors.containsKey("patternSyntaxException")) { %>
                 <span class="jive-error-text">
-                    <br><fmt:message key="contentfilter.settings.error.patterns.invalid"><fmt:param><%= errors.get("patternSyntaxException") %></fmt:param></fmt:message>
+                    <br><fmt:message key="contentfilter.settings.error.patterns.invalid"><fmt:param><c:out value="${patternError}"/></fmt:param></fmt:message>
                 </span>
                 <% } %>
         </td>
@@ -276,7 +285,7 @@
             <td>&nbsp;</td>
             <td align="left"><fmt:message key="contentfilter.settings.mask"/>&nbsp;
             <input type="text" size="100" maxlength="100" name="mask" 
-                value="<%= (mask != null ? mask : "") %>">
+                value="<c:out value="${mask}"/>">
                 <% if (errors.containsKey("missingMask")) { %>
                 <span class="jive-error-text">
                     <br><fmt:message key="contentfilter.settings.error.mask.missing"/>
@@ -327,7 +336,7 @@
             <td>&nbsp;</td>
             <td align="left"><fmt:message key="contentfilter.settings.rejection.message"/>&nbsp;
             <input type="text" size="100" maxlength="100" name="rejectionMsg" 
-                value="<%= (rejectionMsg != null ? rejectionMsg : "") %>">
+                value="<c:out value="${rejectionMsg}"/>">
                 <% if (errors.containsKey("missingRejectionMsg")) { %>
                 <span class="jive-error-text">
                     <br><fmt:message key="contentfilter.settings.error.rejection.message.missing"/>
@@ -373,7 +382,7 @@
         <tr>
                 <td>&nbsp;</td>
             <td align="left"><fmt:message key="contentfilter.settings.notification.username"/>&nbsp;
-                <input type="text" size="20" maxlength="100" name="contactname" value="<%= (contactName != null ? contactName : "") %>">@<%= XMPPServer.getInstance().getServerInfo().getXMPPDomain() %>
+                <input type="text" size="20" maxlength="100" name="contactname" value="<c:out value="${contactName}"/>">@<c:out value="${domain}"/>
                 <% if (errors.containsKey("missingContactName")) { %>
                     <span class="jive-error-text">
                     <br><fmt:message key="contentfilter.settings.error.username.missing"/>
@@ -397,7 +406,7 @@
                     </span>
                 <% } else if (errors.containsKey("userEmailNotConfigured")) { %>
                     <span class="jive-error-text">
-                    <br><fmt:message key="contentfilter.settings.error.user.email"><fmt:param><a href="/user-properties.jsp?username=<%= contactName %>"><%= contactName %></a></fmt:param></fmt:message>
+                    <br><fmt:message key="contentfilter.settings.error.user.email"><fmt:param><a href="/user-properties.jsp?username=<%= URLEncoder.encode(contactName, StandardCharsets.UTF_8) %>"><c:out value="${contactName}"/></a></fmt:param></fmt:message>
                     </span>
                 <% } else if (errors.containsKey("notificationFormatNotConfigured")) { %>
                     <span class="jive-error-text">
