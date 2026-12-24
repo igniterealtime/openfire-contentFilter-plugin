@@ -19,6 +19,7 @@ import org.junit.Test;
 import org.xmpp.packet.Message;
 import org.xmpp.packet.Presence;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -74,5 +75,53 @@ public class ContentFilterPluginTest {
         // Verify result.
         assertTrue("Presence should be filtered when that is enabled.", whenEnabled);
         assertFalse("Presence should not be filtered when that is disabled.", whenDisabled);
+    }
+
+
+    /**
+     * Verifies that a user is described by its username.
+     */
+    @Test
+    public void testDescribeUser() {
+        // Setup test fixture.
+        Message message = new Message();
+        message.setFrom("john@example.org/laptop");
+
+        // Execute system under test.
+        String result = ContentFilterPlugin.describeSender(message);
+
+        // Verify result.
+        assertEquals("A user should be described by its username.", "john", result);
+    }
+
+    /**
+     * Verifies that a sender without a username, such as a server, is described by its address.
+     */
+    @Test
+    public void testDescribeSenderWithoutUsername() {
+        // Setup test fixture.
+        Message message = new Message();
+        message.setFrom("example.com");
+
+        // Execute system under test.
+        String result = ContentFilterPlugin.describeSender(message);
+
+        // Verify result.
+        assertEquals("A sender without a username should be described by its address.", "example.com", result);
+    }
+
+    /**
+     * Verifies that a missing sender does not cause an error.
+     */
+    @Test
+    public void testDescribeMissingSender() {
+        // Setup test fixture.
+        Message message = new Message();
+
+        // Execute system under test.
+        String result = ContentFilterPlugin.describeSender(message);
+
+        // Verify result.
+        assertEquals("A missing sender should be described as such.", "unknown sender", result);
     }
 }
