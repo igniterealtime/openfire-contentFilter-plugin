@@ -98,7 +98,7 @@ public class ContentFilter {
     }
 
     /**
-     * Set the content replacement mask.
+     * Set the content replacement mask. The mask is used literally: it cannot refer to groups in a pattern.
      *
      * @param mask the mask to use when replacing content
      */
@@ -196,7 +196,7 @@ public class ContentFilter {
                     match = true;
                     
                     if (isMaskingContent()) {
-                        content = matcher.replaceAll(mask);
+                        content = matcher.replaceAll(Matcher.quoteReplacement(mask));
                         element.setText(content);
                     }
                 }  

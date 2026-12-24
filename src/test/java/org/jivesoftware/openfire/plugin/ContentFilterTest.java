@@ -281,6 +281,26 @@ public class ContentFilterTest {
 
     }
 
+    /**
+     * Verifies that characters with a special meaning in regular expression replacements are used literally in a mask.
+     */
+    @Test
+    public void testFilterWithSpecialCharactersInMask() {
+        // Setup test fixture.
+        String mask = "$0 $$$ \\";
+        filter.setPatterns("fox");
+        filter.setMask(mask);
+        Message message = new Message();
+        message.setBody("the quick brown fox");
+
+        // Execute system under test.
+        boolean matched = filter.filter(message);
+
+        // Verify result.
+        assertTrue("The message should match the pattern.", matched);
+        assertEquals("The mask should be used literally.", "the quick brown " + mask, message.getBody());
+    }
+
     @Test
     public void testFilterWholeWords() {
         filter.setPatterns("at"); //match every instance of "at" in string
