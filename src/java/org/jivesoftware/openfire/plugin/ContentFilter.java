@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2004-2008 Jive Software, 2025 Ignite Realtime Foundation. All rights reserved.
+ * Copyright (C) 2004-2008 Jive Software, 2025-2026 Ignite Realtime Foundation. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -56,7 +56,7 @@ public class ContentFilter {
      * @param regExps a comma separated String of regular expressions
      */
     public void setPatterns(String regExps) {
-        recompilePatterns(regExps, this.caseSensitive);
+        recompilePatterns(regExps);
     }
 
     public String getPatterns() {
@@ -72,21 +72,19 @@ public class ContentFilter {
         compiledPatterns.clear();
     }
 
-    private void recompilePatterns(String patterns, boolean isCaseSensitive)
+    /**
+     * Replaces all patterns, compiling them using the current case sensitivity setting.
+     *
+     * @param patterns a comma separated String of regular expressions, or null to allow all message content
+     */
+    private void recompilePatterns(String patterns)
     {
-        this.caseSensitive = isCaseSensitive;
+        clearPatterns();
         if (patterns != null) {
             this.patterns = patterns;
-            String[] data = patterns.split(",");
-
-            compiledPatterns.clear();
-
-            for (String datum : data) {
-                compiledPatterns.add(Pattern.compile(datum, isCaseSensitive ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
+            for (String pattern : patterns.split(",")) {
+                compiledPatterns.add(Pattern.compile(pattern, caseSensitive ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
             }
-        }
-        else {
-            clearPatterns();
         }
     }
 
@@ -130,7 +128,8 @@ public class ContentFilter {
      */
     public void setCaseSensitive(boolean caseSensitive)
     {
-        recompilePatterns(patterns, caseSensitive);
+        this.caseSensitive = caseSensitive;
+        recompilePatterns(patterns);
     }
 
     /**
