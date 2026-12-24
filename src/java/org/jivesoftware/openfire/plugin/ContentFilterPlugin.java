@@ -399,9 +399,12 @@ public class ContentFilterPlugin implements Plugin, PacketInterceptor {
         FILTER_STATUS_ENABLED_PROPERTY.setValue(enabled);
     }
 
+    /**
+     * Defines if patterns are applied in a case-sensitive manner. The running filter is updated by the listener that is
+     * registered for the property.
+     */
     public void setCaseSensitive(boolean caseSensitive) {
         CASE_SENSITIVE_PROPERTY.setValue(caseSensitive);
-        contentFilter.setCaseSensitive(caseSensitive);
     }
 
     /**

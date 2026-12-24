@@ -12,6 +12,8 @@ import org.xmpp.packet.Presence;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.PatternSyntaxException;
 
 import static org.junit.Assert.*;
@@ -162,20 +164,83 @@ public class ContentFilterTest {
         assertTrue(matched);
     }
 
+    /**
+     * Verifies that case-sensitive matching distinguishes case in non-ASCII text.
+     */
     @Test
     public void testFilterCaseSensitiveUnicode() {
-
-        // filter on the word fox
+        // Setup test fixture.
         filter.setPatterns("привет");
         filter.setCaseSensitive(true);
+        Message differentCase = new Message();
+        differentCase.setBody("ПРИВЕТ");
+        Message sameCase = new Message();
+        sameCase.setBody("привет");
 
-        // test message
+        // Execute system under test.
+        boolean differentCaseMatched = filter.filter(differentCase);
+        boolean sameCaseMatched = filter.filter(sameCase);
+
+        // Verify result.
+        assertFalse("Text in a different case should not match when matching is case-sensitive.", differentCaseMatched);
+        assertTrue("Text in the same case should match when matching is case-sensitive.", sameCaseMatched);
+    }
+
+    /**
+     * Verifies that content remains filtered while another thread changes the settings.
+     */
+    @Test
+    public void testFilterWhileChangingCaseSensitivity() throws Exception {
+        // Setup test fixture.
+        filter.setPatterns("cat,dog,fox");
+        AtomicBoolean stop = new AtomicBoolean();
+        CountDownLatch started = new CountDownLatch(1);
+        Thread settingsChanger = new Thread(() -> {
+            boolean caseSensitive = false;
+            while (!stop.get()) {
+                caseSensitive = !caseSensitive;
+                filter.setCaseSensitive(caseSensitive);
+                started.countDown();
+            }
+        });
+        settingsChanger.start();
+        started.await();
+
+        // Execute system under test.
+        int missed = 0;
+        try {
+            for (int i = 0; i < 10_000; i++) {
+                Message message = new Message();
+                message.setBody("the quick brown fox");
+                if (!filter.filter(message)) {
+                    missed++;
+                }
+            }
+        } finally {
+            stop.set(true);
+            settingsChanger.join();
+        }
+
+        // Verify result.
+        assertEquals("Every message should match, even while settings are being changed.", 0, missed);
+    }
+
+    /**
+     * Verifies that the existing patterns stay in effect when invalid patterns are provided.
+     */
+    @Test
+    public void testInvalidPatternsRetainExistingPatterns() {
+        // Setup test fixture.
+        filter.setPatterns("fox");
         Message message = new Message();
-        message.setBody("the quick brown fOx jumped over the lazy dog");
-        boolean matched = filter.filter(message);
+        message.setBody("the quick brown fox");
 
-        // matches should be found
-        assertFalse(matched);
+        // Execute system under test.
+        assertThrows("Invalid patterns should be refused.", PatternSyntaxException.class, () -> filter.setPatterns("dog,$*["));
+
+        // Verify result.
+        assertEquals("The existing patterns should be retained.", "fox", filter.getPatterns());
+        assertTrue("The existing patterns should still be applied.", filter.filter(message));
     }
 
     @Test

@@ -19,6 +19,7 @@ package org.jivesoftware.openfire.plugin;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -35,7 +36,10 @@ public class ContentFilter {
 
     private String patterns;
 
-    private final Collection<Pattern> compiledPatterns = new ArrayList<>();
+    /**
+     * Immutable, and replaced as a whole, as packets are filtered by other threads while settings are being changed.
+     */
+    private volatile Collection<Pattern> compiledPatterns = List.of();
 
     private String mask;
 
@@ -55,7 +59,7 @@ public class ContentFilter {
      *
      * @param regExps a comma separated String of regular expressions
      */
-    public void setPatterns(String regExps) {
+    public synchronized void setPatterns(String regExps) {
         recompilePatterns(regExps);
     }
 
@@ -67,25 +71,30 @@ public class ContentFilter {
      * Clears all patterns. Calling this method means that all message content
      * will be allowed.
      */
-    public void clearPatterns() {
+    public synchronized void clearPatterns() {
         patterns = null;
-        compiledPatterns.clear();
+        compiledPatterns = List.of();
     }
 
     /**
-     * Replaces all patterns, compiling them using the current case sensitivity setting.
+     * Replaces all patterns, compiling them using the current case sensitivity setting. The existing patterns remain
+     * in use until all new ones are compiled, and are retained if one of the new ones is invalid.
      *
      * @param patterns a comma separated String of regular expressions, or null to allow all message content
      */
     private void recompilePatterns(String patterns)
     {
-        clearPatterns();
-        if (patterns != null) {
-            this.patterns = patterns;
-            for (String pattern : patterns.split(",")) {
-                compiledPatterns.add(Pattern.compile(pattern, caseSensitive ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
-            }
+        if (patterns == null) {
+            clearPatterns();
+            return;
         }
+
+        final List<Pattern> compiled = new ArrayList<>();
+        for (String pattern : patterns.split(",")) {
+            compiled.add(Pattern.compile(pattern, caseSensitive ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
+        }
+        this.patterns = patterns;
+        compiledPatterns = List.copyOf(compiled);
     }
 
     /**
@@ -126,7 +135,7 @@ public class ContentFilter {
      *
      * @param caseSensitive desired case sensitivity for pattern matching
      */
-    public void setCaseSensitive(boolean caseSensitive)
+    public synchronized void setCaseSensitive(boolean caseSensitive)
     {
         this.caseSensitive = caseSensitive;
         recompilePatterns(patterns);
