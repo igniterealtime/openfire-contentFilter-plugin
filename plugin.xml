@@ -17,9 +17,9 @@
     <adminconsole>		
         <tab id="tab-server">
             <sidebar id="sidebar-server-settings">
-                <item id="contentfilter-props-edit-form" name="Content Filter"
+                <item id="contentfilter-props-edit-form" name="${contentfilter.admin.item.settings.name}"
                     url="contentfilter-props-edit-form.jsp"
-                    description="Click to configure content filter" />
+                    description="${contentfilter.admin.item.settings.description}" />
             </sidebar>
         </tab>
     </adminconsole>
